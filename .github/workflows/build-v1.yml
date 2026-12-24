@@ -1,4 +1,4 @@
-name: sheng macOS v1.0.0 build
+name: sheng macOS main build
 
 on:
   push:
@@ -26,7 +26,7 @@ jobs:
       - name: Resolve refs and build target
         id: refs
         env:
-          INPUT_CORE_REF: ''
+          INPUT_CORE_REF: '0c125dcbc14713d484c1af0867b30b2981103e51'
           BRANCH_NAME: ${{ github.ref_name }}
           PAGE_SIZE: 16k
         run: |
@@ -59,7 +59,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: UniXNU/UniXNU-sheng
-          ref: v1.0.0
+          ref: 0e33453f1a01647f4acf2e2f952d574bc87af08d
           path: device
           submodules: recursive
       - name: Check out core sources
@@ -201,13 +201,14 @@ jobs:
         id: build-images
         working-directory: device
         run: |
+          set -o pipefail
           scripts/package.sh \
             --os macos-27 \
             --page-size "16k" \
             --ram "all" \
             --gpu-backend native \
             --unixnu ../UniXNU \
-            --uefi ../uefi-sheng
+            --uefi ../uefi-sheng 2>&1 | tee /tmp/build-images.log
 
       - name: Build root storage
         if: ${{ true }}
@@ -225,6 +226,31 @@ jobs:
               objects += ['--object', f'{name}.vroot={ctx.tree}/build/verified-root-{name}/hashes.bin']
           subprocess.run(['./unixnu', 'build', 'userdata', '--os', 'macos-27', *objects], check=True)
           PY
+
+      - name: Publish failure diagnostics
+        if: failure()
+        run: |
+          {
+            echo '### Build failed diagnostics'
+            for f in /tmp/build-images.log /tmp/build-root.log; do
+              if [ -f "$f" ]; then
+                echo "#### $f"
+                echo '```'
+                tail -n 120 "$f"
+                echo '```'
+              fi
+            done
+            for f in UniXNU/out/sheng/*/*/logs/*.log; do
+              [ -f "$f" ] || continue
+              echo "#### $f"
+              echo '```'
+              tail -n 40 "$f"
+              echo '```'
+            done
+          } >> "$GITHUB_STEP_SUMMARY"
+          if [ -f /tmp/build-images.log ]; then
+            tail -n 30 /tmp/build-images.log | cut -c1-800 | sed 's/^/::error::/'
+          fi
 
       - name: Stage device artifacts
         env:

@@ -230,26 +230,14 @@ jobs:
       - name: Publish failure diagnostics
         if: failure()
         run: |
-          {
-            echo '### Build failed diagnostics'
-            for f in /tmp/build-images.log /tmp/build-root.log; do
-              if [ -f "$f" ]; then
-                echo "#### $f"
-                echo '```'
-                tail -n 120 "$f"
-                echo '```'
-              fi
-            done
-            for f in UniXNU/out/sheng/*/*/logs/*.log; do
-              [ -f "$f" ] || continue
-              echo "#### $f"
-              echo '```'
-              tail -n 40 "$f"
-              echo '```'
-            done
-          } >> "$GITHUB_STEP_SUMMARY"
           if [ -f /tmp/build-images.log ]; then
-            tail -n 30 /tmp/build-images.log | cut -c1-800 | sed 's/^/::error::/'
+            grep -n -i -E 'error:|fatal error|ld: |undefined|not found|no such file' /tmp/build-images.log | head -9 | cut -c1-900 | sed 's/^/::error::/'
+            {
+              echo '### build-images.log tail'
+              echo '```'
+              tail -n 60 /tmp/build-images.log
+              echo '```'
+            } >> "$GITHUB_STEP_SUMMARY"
           fi
 
       - name: Stage device artifacts

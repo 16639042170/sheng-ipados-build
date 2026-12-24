@@ -8,10 +8,6 @@ on:
 permissions:
   contents: read
 
-concurrency:
-  group: sheng-macos-v1-${{ github.ref }}
-  cancel-in-progress: false
-
 jobs:
   images:
     runs-on: macos-26

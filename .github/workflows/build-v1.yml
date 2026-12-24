@@ -22,7 +22,7 @@ jobs:
       - name: Resolve refs and build target
         id: refs
         env:
-          INPUT_CORE_REF: '0c125dcbc14713d484c1af0867b30b2981103e51'
+          INPUT_CORE_REF: 'deffe51c6859491d8cc51e464691863a6ff01153'
           BRANCH_NAME: ${{ github.ref_name }}
           PAGE_SIZE: 16k
         run: |
@@ -55,7 +55,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: UniXNU/UniXNU-sheng
-          ref: 0e33453f1a01647f4acf2e2f952d574bc87af08d
+          ref: a9c02a6c2ed1648cc15b93a6afe209f6fcc630b8
           path: device
           submodules: recursive
       - name: Check out core sources

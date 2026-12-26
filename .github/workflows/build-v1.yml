@@ -22,7 +22,8 @@ jobs:
       - name: Resolve refs and build target
         id: refs
         env:
-          INPUT_CORE_REF: 'deffe51c6859491d8cc51e464691863a6ff01153'
+          INPUT_CORE_REF: '4a9aab78c1f42c1819ad8e994da7743e4ad1e14a'
+          INPUT_NATIVEMETAL_REF: '13fdbead63070f54d7f0a95dfbbac80874fc1c81'
           BRANCH_NAME: ${{ github.ref_name }}
           PAGE_SIZE: 16k
         run: |
@@ -40,7 +41,7 @@ jobs:
             fi
           }
           CORE_REF=$(resolve_ref "UniXNU/UniXNU" "$INPUT_CORE_REF")
-          NATIVEMETAL_REF=$(resolve_ref "UniXNU/NativeMetal" "")
+          NATIVEMETAL_REF=$(resolve_ref "UniXNU/NativeMetal" "$INPUT_NATIVEMETAL_REF")
           CFG_DIR=$([ "$PAGE_SIZE" = "4k" ] && echo "sheng_macos_4k" || echo "sheng_macos")
           DEFCONFIG=$([ "$PAGE_SIZE" = "4k" ] && echo "sheng_macos_4k_defconfig" || echo "sheng_macos_defconfig")
           {
@@ -55,7 +56,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: UniXNU/UniXNU-sheng
-          ref: a9c02a6c2ed1648cc15b93a6afe209f6fcc630b8
+          ref: 82b9ecf61bb4509fd69581cc8e160cc4a2e81272
           path: device
           submodules: recursive
       - name: Check out core sources
@@ -75,7 +76,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: UniXNU/uefi-sheng
-          ref: 5ab39e04dc2a06476681588376efde1631f2bb33
+          ref: f8cd5789f33614fabee0901fbb512b050efbaa58
           path: uefi-sheng
           submodules: false
       - uses: actions/setup-python@v5
